@@ -20,7 +20,7 @@ body{margin:0;overflow:hidden;font-family:sans-serif}
 </head>
 <body>
 <div id="start"><h1>🚗 மின்னு & சின்னு 🚗</h1><p>புத்தகப் பக்கத்தின் மேல் கேமராவைக் காட்டுங்கள் — கார்கள் உயிர் பெறும்!</p><button id="go">▶ தொடங்கு</button></div>
-<div id="ctrl"><button id="bMusic" title="Music">🎵</button><button id="bSfx" title="Sound">🔊</button></div>
+<div id="ctrl"><button id="bLoop" title="Loop">🔁</button><button id="bMusic" title="Music">🎵</button><button id="bSfx" title="Sound">🔊</button></div>
 <div id="hint">📖 ஒரு பக்கத்தை ஸ்கேன் செய்யுங்கள்</div>
 <div id="cap"></div>
 
@@ -44,6 +44,7 @@ body{margin:0;overflow:hidden;font-family:sans-serif}
 <script src="audio.js"></script>
 <script src="ar3d.js"></script>
 <script>
+bLoop.onclick=()=>{LOOP=!LOOP;bLoop.classList.toggle('off',!LOOP);};
 go.onclick=async()=>{
   initAudio(); await AC.resume(); setMusic(true);
   start.remove();

@@ -15,7 +15,7 @@ function makeCar(col,css){
   part(g,new T.SphereGeometry(1,24,16),col,[0,.07,0],null,[.15,.07,.2]);                       // rounded body
   part(g,new T.BoxGeometry(.1,.04,.02),Y,[0,.07,.2]);                                          // yellow grille
   [-.06,.06].forEach(x=>part(g,new T.SphereGeometry(.018,10,8),0xffffff,[x,.08,.19],null,null,false)); // headlights
-  [-1,1].forEach(s=>part(g,new T.CapsuleGeometry(.02,.07,6,10),Y,[s*.15,.07,.02],[Math.PI/2,0,0])); // SECRET yellow buttons
+  g.userData.btn=[-1,1].map(s=>part(g,new T.CapsuleGeometry(.02,.07,6,10),Y,[s*.15,.07,.02],[Math.PI/2,0,0])); // SECRET yellow buttons
   [[-.13,.11],[.13,.11],[-.13,-.11],[.13,-.11]].forEach(([x,z])=>part(g,new T.CylinderGeometry(.035,.035,.03,14),0x222222,[x,.035,z],[0,0,Math.PI/2]));
   part(g,new T.BoxGeometry(.16,.06,.03),Y,[0,.15,-.13]);                                       // yellow spoiler/seat back
   const deco=new T.Mesh(new T.PlaneGeometry(.09,.09),new T.MeshBasicMaterial({map:numTex(css),transparent:true}));
@@ -48,20 +48,33 @@ function fxFlash(S,p){const m=new T.Mesh(new T.SphereGeometry(.05,16,12),new T.M
   S.fx.push({m,life:.35,age:0,upd(dt,a){m.scale.setScalar(1+a*12);m.material.opacity=1-a/.35;}});}
 const confetti=(S)=>fxBurst(S,new T.Vector3((Math.random()-.5)*.6,.6,(Math.random()-.5)*.6),10,[0xff4d4d,0x3fa9ff,0xffd23f,0x6ee06e,0xff7ad9],.5,0,.7,2.5,new T.BoxGeometry(.015,.015,.003));
 
-// ---- Story pages: cars [x,z,rotY], acts [car,start,dur,{x,z,ry}], ev [time,name] ----
+// ---- Story pages (matched to comic panels) ----
+// cars {k:[x,z,rotY]}; acts [car,start,dur,{x,z,ry}|{path:[[x,z]..]},easing]; ev [time,name]; len = loop length (s)
 const PAGES=[
- {cap:'மின்னு மற்றும் சின்னு மோதலுக்குத் தயார்!',sfx:'engine',cars:{b:[-.6,0,90],r:[.6,0,-90]},acts:[['b',.4,.8,{x:-.12}],['r',.4,.8,{x:.12}]],word:'BOOM!'},
- {cap:'ரெடி... கெட் செட்... கோ!',sfx:'count,engine@1500,zoom@1600',cars:{b:[-.18,.45,180],r:[.18,.45,180]},acts:[['b',1.5,1.1,{z:-.6}],['r',1.6,1.1,{z:-.6}]],ev:[[1.5,'go']]},
- {cap:'ரகசியம்! மஞ்சள் பட்டனைத் தாக்கினால் வேடிக்கை!',sfx:'sparkle@1900',cars:{b:[0,0,0]},acts:[['b',0,1.8,{ry:270}]],ev:[[1.9,'secret']]},
- {cap:'சின்னுவின் சிவப்பு கார் மின்னல் வேகத்தில் வந்தது!',sfx:'zoom,zoom@350',cars:{r:[-.55,.2,90],b:[-.75,-.2,90]},acts:[['r',0,1,{x:.4}],['b',.35,1.2,{x:.15}]]},
- {cap:'மின்னு சட்டென்று ஒரு யூ-டர்ன் போட்டது!',sfx:'screech@200,screech@900',cars:{b:[-.1,.35,180],r:[.35,-.35,0]},acts:[['b',.2,1.1,{ry:0,x:.15,z:.15}],['b',1.3,.9,{x:0,z:-.3}]]},
- {cap:'இப்போது இலக்கு அந்த மஞ்சள் பட்டன்!',sfx:'engine,tick@2000',cars:{r:[-.25,0,90],b:[.6,0,-90]},acts:[['b',.2,2.5,{x:.1}]]},
- {cap:'பூம்! டமார்! மோதல் மிகவும் வலுவானது!',sfx:'zoom',cars:{b:[-.65,0,90],r:[.65,0,-90]},acts:[['b',.3,.65,{x:-.1}],['r',.3,.65,{x:.1}]],word:'டமார்!',big:1},
- {cap:'பூம்! சின்னு வானில் பறந்தான்!',sfx:'zoom',cars:{b:[-.65,.05,90],r:[.22,.05,0]},acts:[['b',.3,.6,{x:-.08}]],word:'POOM!',big:1,hit:'eject'},
- {cap:'என்ன பறப்புடா! ஆமா! ஹா! ஹா!',sfx:'engine',cars:{b:[-.45,0,90],r:[.45,0,-90]},acts:[['b',.3,.8,{x:-.14}],['r',.3,.8,{x:.14}]],word:'ZAP!',hit:'party',loop:'bounce'},
- {cap:'மீண்டும் விளையாடுவோம்! செம ஜாலிதான்!',sfx:'cheer,jingle@400',cars:{b:[0,0,0],r:[0,0,0]},loop:'orbit',ev:[[.5,'party']]}
+ {len:5,cap:'மின்னு மற்றும் சின்னு மோதலுக்குத் தயார்!',sfx:'engine,engine@1600,zoom@2300',cars:{b:[-.3,-.55,0],r:[.3,-.55,0]},
+  acts:[['b',.2,1.2,{z:0}],['r',.2,1.2,{z:0}],['b',1.5,.7,{x:-.6,ry:90}],['r',1.5,.7,{x:.6,ry:-90}],['b',2.3,.8,{x:0},'in'],['r',2.3,.8,{x:0},'in']],word:'BOOM!'},
+ {len:4.5,nohit:1,cap:'ரெடி... கெட் செட்... கோ!',sfx:'count,engine@1500,zoom@1600',cars:{b:[-.22,-.55,0],r:[.22,-.55,0]},
+  acts:[['b',1.55,1.4,{z:.55},'in'],['r',1.5,1.2,{z:.6},'in']],ev:[[1.5,'go']]},
+ {len:5.5,cap:'ரகசியம்! மஞ்சள் பட்டனைத் தாக்கினால் வேடிக்கை!',sfx:'sparkle,engine@2100',cars:{b:[0,-.1,90],r:[-.02,.75,180]},
+  acts:[['b',0,2,{ry:450}],['r',2.2,.7,{z:.1},'in']],ev:[[0,'glow']],word:'POW!',hit:'pop'},
+ {len:4,cap:'சின்னுவின் சிவப்பு கார் மின்னல் வேகத்தில் வந்தது!',sfx:'zoom,zoom@350',cars:{b:[-.3,-.55,30],r:[-.55,-.7,30]},
+  acts:[['b',0,1.7,{path:[[.05,-.1],[.35,.5]]}],['r',.3,1.5,{path:[[-.15,-.25],[.12,.05]]}]]},
+ {len:4.5,cap:'மின்னு சட்டென்று ஒரு யூ-டர்ன் போட்டது!',sfx:'engine,screech@700,screech@1500',cars:{r:[-.6,-.35,90],b:[.35,.45,-90]},
+  acts:[['r',0,3.2,{x:.35},'lin'],['b',.2,2.8,{path:[[-.15,.48],[-.42,.25],[-.25,.02],[.05,.06],[.38,.1]]}]]},
+ {len:4.5,cap:'இப்போது இலக்கு அந்த மஞ்சள் பட்டன்!',sfx:'engine,tick@2400',cars:{r:[.5,-.12,-90],b:[.65,.4,-90]},
+  acts:[['r',0,3.4,{x:-.3},'lin'],['b',0,3.4,{path:[[.25,.33],[-.05,.32],[-.28,.32]]}]],ev:[[0,'glowR']]},
+ {len:4,big:1,cap:'பூம்! டமார்! மோதல் மிகவும் வலுவானது!',sfx:'engine,zoom@500',cars:{b:[-.7,.12,90],r:[.7,-.05,-90]},
+  acts:[['b',.5,.8,{x:0},'in'],['r',.5,.8,{x:0},'in']],word:'டமார்!'},
+ {len:4.5,big:1,cap:'பூம்! சின்னு வானில் பறந்தான்!',sfx:'zoom',cars:{b:[-.75,.05,90],r:[.15,0,180]},
+  acts:[['b',.3,.7,{x:.15},'in']],word:'POOM!',hit:'eject'},
+ {len:5,cap:'என்ன பறப்புடா! ஆமா! ஹா! ஹா!',sfx:'engine',cars:{b:[-.45,-.45,25],r:[.45,-.45,-25]},
+  acts:[['b',.3,1.1,{x:-.05,z:.2}],['r',.3,1.1,{x:.05,z:.2}]],word:'ZAP!',hit:'party',loop:'bounce'},
+ {len:6,nohit:1,cap:'மீண்டும் விளையாடுவோம்! செம ஜாலிதான்!',sfx:'cheer,jingle@400',cars:{b:[.32,0,180],r:[-.32,0,0]},loop:'oval',ev:[[.5,'party']]}
 ];
-const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const EZ={io:t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,in:t=>t*t*t,lin:t=>t};
+let LOOP=true;
+// ellipse radius of a car toward unit dir (nx,nz): length .23, width .19 incl. bumper ring
+function rad(c,nx,nz){const a=c.base.ry*D,cs=Math.abs(nx*Math.sin(a)+nz*Math.cos(a)),sn=Math.sqrt(Math.max(0,1-cs*cs)),A=.23,B=.19;return A*B/Math.hypot(B*cs,A*sn);}
 
 AFRAME.registerComponent('page',{schema:{i:{type:'int'}},
  init(){this.on=false;this.el.addEventListener('targetFound',()=>this.start());
@@ -69,34 +82,51 @@ AFRAME.registerComponent('page',{schema:{i:{type:'int'}},
  start(){const P=PAGES[this.data.i],S=this.S||(this.S={});
    if(!S.root){S.root=new T.Group();S.root.rotation.x=Math.PI/2;this.el.object3D.add(S.root);S.cars={};
      for(const k in P.cars){S.cars[k]={g:makeCar(k=='b'?0x3fa9ff:0xe8322b,k=='b'?'#3fa9ff':'#e8322b')};S.root.add(S.cars[k].g);}}
-   (S.fx||[]).forEach(f=>S.root.remove(f.m));S.fx=[];S.t=0;S.cool=0;S.eject=null;S.done=new Set();S.partyT=0;
-   for(const k in P.cars){const c=S.cars[k],[x,z,ry]=P.cars[k];c.base={x,z,ry,y:0};c.knock=new T.Vector3();c.prev=null;
-     c.g.userData.drv.position.set(0,.1,-.05);c.g.userData.drv.rotation.set(0,0,0);}
+   (S.fx||[]).forEach(f=>S.root.remove(f.m));Object.assign(S,{fx:[],t:0,cool:0,eject:null,done:new Set(),from:{},partyT:0,glow:null,shake:0});
+   for(const k in P.cars){const c=S.cars[k],[x,z,ry]=P.cars[k];
+     Object.assign(c,{base:{x,z,ry,y:0},vel:new T.Vector3(),spin:0,vy:0,free:false,prev:null});
+     c.g.userData.btn.forEach(b=>b.material.emissive.setHex(0));const d=c.g.userData.drv;d.position.set(0,.1,-.05);d.rotation.set(0,0,0);}
    playSfx(P.sfx.split(','));cap.textContent=P.cap;cap.style.display='block';hint.style.display='none';this.on=true;},
  tick(_,dtms){if(!this.on)return;const dt=Math.min(dtms/1000,.05),P=PAGES[this.data.i],S=this.S;S.t+=dt;const t=S.t;
-   (P.acts||[]).forEach((a,i)=>{const[k,st,du,to]=a,c=S.cars[k];if(t<st)return;if(!a.from)a.from={};
-     if(!S.done.has('a'+i)){a.from[this.data.i]={...c.base};S.done.add('a'+i);}const f=a.from[this.data.i],e=ease(Math.min((t-st)/du,1));
-     for(const p in to)c.base[p]=f[p]+(to[p]-f[p])*e;});
-   (P.ev||[]).forEach(([et,n],i)=>{if(t>=et&&!S.done.has('e'+i)){S.done.add('e'+i);this.event(n);}});
+   if(LOOP&&t>P.len)return this.start();
+   // 1) scripted moves (skipped once a car is knocked free by a hit)
+   (P.acts||[]).forEach((a,i)=>{const[k,st,du,to,ez]=a,c=S.cars[k];if(t<st||c.free)return;
+     if(!S.from[i])S.from[i]={...c.base,cv:to.path&&new T.CatmullRomCurve3([[c.base.x,c.base.z],...to.path].map(([x,z])=>new T.Vector3(x,0,z)))};
+     const f=S.from[i],e=(EZ[ez]||EZ.io)(Math.min((t-st)/du,1));
+     if(f.cv){const p=f.cv.getPointAt(e),tg=f.cv.getTangentAt(Math.min(e,.999));c.base.x=p.x;c.base.z=p.z;c.base.ry=Math.atan2(tg.x,tg.z)/D;}
+     else for(const p in to)c.base[p]=f[p]+(to[p]-f[p])*e;});
+   (P.ev||[]).forEach(([et,n],i)=>{if(t>=et&&!S.done.has(i)){S.done.add(i);this.event(n);}});
    const C=Object.values(S.cars);
-   if(P.loop=='orbit')C.forEach((c,i)=>{const a=t*1.4+i*Math.PI;c.base.x=Math.cos(a)*.32;c.base.z=Math.sin(a)*.42;c.base.ry=-a/D;});
-   if(P.loop=='bounce'&&t>1.4)C.forEach((c,i)=>c.base.y=Math.abs(Math.sin(t*6+i))*.06);
-   if(S.partyT>0){S.partyT-=dt;if(Math.random()<.25)confetti(S);}
-   // collision
-   S.cool-=dt;if(C.length==2&&S.cool<=0){const[a,b]=C,dx=b.base.x-a.base.x,dz=b.base.z-a.base.z,d=Math.hypot(dx,dz);
-     if(d<.3){S.cool=1.2;const n=new T.Vector3(dx,0,dz).normalize(),mid=new T.Vector3((a.base.x+b.base.x)/2,.08,(a.base.z+b.base.z)/2),k=P.big?.14:.08;
-       a.knock.addScaledVector(n,-k);b.knock.addScaledVector(n,k);fxFlash(S,mid);fxWord(S,mid,P.word||'POOM!');fxSmoke(S,mid,P.big?10:6);
-       fxBurst(S,mid,P.big?28:16,[0xffd23f,0xff7a00,0xffffff],P.big?1.4:.9,.02);S.shake=P.big?.35:.2;playSfx(P.big?['boom','crash']:['crash']);
-       if(P.hit)this.event(P.hit);}}
-   C.forEach(c=>{c.knock.multiplyScalar(Math.pow(.02,dt));const g=c.g;g.position.set(c.base.x+c.knock.x,c.base.y,c.base.z+c.knock.z);g.rotation.y=c.base.ry*D;
-     if(c.prev){const sp=Math.hypot(g.position.x-c.prev.x,g.position.z-c.prev.z)/dt;if(sp>.35&&Math.random()<.35)fxSmoke(S,g.position.clone().add(new T.Vector3(0,.02,0)),1,.025);}
-     c.prev=g.position.clone();});
-   if(S.eject){const s=t-S.eject,d=S.cars.r.g.userData.drv;if(s<2.3){d.position.y=.1+1.1*s-s*s;d.rotation.x=s*6;}else{d.position.y=.1;d.rotation.x=0;S.eject=null;}}
-   if(S.shake>0){S.shake-=dt;S.root.position.set((Math.random()-.5)*.03*S.shake*4,(Math.random()-.5)*.03*S.shake*4,0);}else S.root.position.set(0,0,0);
+   if(P.loop=='oval')C.forEach((c,i)=>{const a=t*1.3+i*Math.PI,x=Math.cos(a)*.32,z=Math.sin(a)*.45;c.base.ry=Math.atan2(-Math.sin(a)*.32,Math.cos(a)*.45)/D;c.base.x=x;c.base.z=z;});
+   if(P.loop=='bounce'&&t>1.8)C.forEach((c,i)=>c.base.y=Math.abs(Math.sin(t*6+i*1.5))*.05);
+   // 2) knocked-free physics: slide with friction, spin, hop
+   C.forEach(c=>{if(c.free){c.base.x+=c.vel.x*dt;c.base.z+=c.vel.z*dt;c.vel.multiplyScalar(Math.pow(.04,dt));c.base.ry+=c.spin*dt;c.spin*=Math.pow(.05,dt);}
+     if(c.vy||c.base.y>0&&!P.loop){c.vy-=3*dt;c.base.y=Math.max(0,c.base.y+c.vy*dt);if(c.base.y==0)c.vy=0;}
+     if(!c.free&&c.prev)c.vel.set((c.base.x-c.prev.x)/dt,0,(c.base.z-c.prev.z)/dt);c.prev={x:c.base.x,z:c.base.z};});
+   // 3) collision: ellipse contact, no overlap, real bounce
+   if(C.length==2&&!P.nohit){const[a,b]=C,dx=b.base.x-a.base.x,dz=b.base.z-a.base.z,d=Math.hypot(dx,dz)||1e-4,nx=dx/d,nz=dz/d,R=rad(a,nx,nz)+rad(b,nx,nz);
+     if(d<R){const pen=(R-d)/2;a.base.x-=nx*pen;a.base.z-=nz*pen;b.base.x+=nx*pen;b.base.z+=nz*pen;
+       const n=new T.Vector3(nx,0,nz),close=a.vel.dot(n)-b.vel.dot(n);
+       if(close>0&&S.cool<=0){S.cool=.8;const j=Math.max(.6*close,.25)*(P.big?1.6:1);
+         a.vel.addScaledVector(n,-j);b.vel.addScaledVector(n,j);a.free=b.free=true;
+         const side=(nx*Math.cos(a.base.ry*D)-nz*Math.sin(a.base.ry*D))>0?1:-1;a.spin=side*j*120;b.spin=-side*j*120;
+         const mid=new T.Vector3(a.base.x+nx*rad(a,nx,nz),.08,a.base.z+nz*rad(a,nx,nz));
+         fxFlash(S,mid);fxWord(S,mid,P.word||'POOM!');fxSmoke(S,mid,P.big?10:6);fxBurst(S,mid,P.big?28:16,[0xffd23f,0xff7a00,0xffffff],P.big?1.4:.9,.02);
+         S.shake=P.big?.35:.2;playSfx(P.big?['boom','crash']:['crash']);if(P.hit)this.event(P.hit);}}}
+   S.cool-=dt;
+   // 4) render
+   C.forEach(c=>{const g=c.g;g.position.set(c.base.x,c.base.y,c.base.z);g.rotation.y=c.base.ry*D;
+     const sp=c.vel.length();if(sp>.35&&Math.random()<.35)fxSmoke(S,g.position.clone().add(new T.Vector3(0,.02,0)),1,.025);});
+   if(S.glow)S.glow.forEach(b=>{b.material.emissive.setHex(0xffaa00);b.material.emissiveIntensity=.5+.5*Math.sin(t*10);});
+   if(S.eject!=null){const s=t-S.eject,d=S.cars.r.g.userData.drv;if(s<2.3){d.position.y=.1+1.1*s-s*s;d.rotation.x=s*6;}else{d.position.y=.1;d.rotation.x=0;S.eject=null;}}
+   if(S.shake>0){S.shake-=dt;const k=.12*S.shake;S.root.position.set((Math.random()-.5)*k,(Math.random()-.5)*k,0);}else S.root.position.set(0,0,0);
    S.fx=S.fx.filter(f=>{f.age+=dt;f.upd(dt,f.age);if(f.age>=f.life){S.root.remove(f.m);return false;}return true;});},
  event(n){const S=this.S;
-   if(n=='go'){const p=new T.Vector3(0,.05,.5);fxSmoke(S,p,12,.04);fxWord(S,new T.Vector3(0,.1,0),'GO!','#3fd16b');}
-   if(n=='secret'){const g=S.cars.b.g,p=new T.Vector3(.15,.07,.02).applyMatrix4(g.matrix);fxBurst(S,p,22,[0xffe14a,0xffffff],.6,.012,.3,1);fxFlash(S,p);fxWord(S,p,'ரகசியம்!','#ffb400');playSfx(['boom@300']);}
-   if(n=='eject'){S.eject=S.t;fxSmoke(S,S.cars.r.g.position.clone(),8,.04);playSfx(['whee']);}
-   if(n=='party'){S.partyT=3;playSfx(['cheer']);}}
+   if(n=='go'){fxSmoke(S,new T.Vector3(0,.05,-.6),12,.04);fxWord(S,new T.Vector3(0,.1,-.3),'GO!','#3fd16b');}
+   if(n=='glow')S.glow=S.cars.b.g.userData.btn;
+   if(n=='glowR')S.glow=S.cars.r.g.userData.btn;
+   if(n=='pop'){const b=S.cars.b;b.vy=1.3;const p=b.g.position.clone().add(new T.Vector3(0,.1,0));fxBurst(S,p,22,[0xffe14a,0xffffff],.7,.012,.3,1);playSfx(['boom@100','sparkle@200']);}
+   if(n=='eject'){S.eject=S.t;S.cars.r.vy=.8;fxSmoke(S,S.cars.r.g.position.clone(),8,.04);playSfx(['boom@80','whee@150']);}
+   if(n=='party'){S.partyT=3;playSfx(['cheer']);}
+   if(S.partyT>0){const tick=()=>{if(S.partyT>0&&this.on){S.partyT-=.12;confetti(S);setTimeout(tick,120);}};tick();}}
 });
