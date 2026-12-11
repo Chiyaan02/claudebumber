@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>மின்னு & சின்னு – AR பம்பர் கார் புத்தகம்</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<style>
+body{margin:0;overflow:hidden;font-family:sans-serif}
+#start{position:fixed;inset:0;z-index:20;background:linear-gradient(#ff8a3d,#6a3fb5);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#start h1{font-size:28px;margin:0 0 10px}#start p{max-width:340px}
+#start button{font-size:22px;padding:14px 34px;border:0;border-radius:40px;background:#ffd23f;color:#222;font-weight:bold}
+#ctrl{position:fixed;top:12px;right:12px;z-index:10;display:flex;gap:8px}
+#ctrl button{width:52px;height:52px;border-radius:50%;border:2px solid #fff;background:#0008;color:#fff;font-size:24px}
+#ctrl button.off{opacity:.45}
+#cap{position:fixed;left:10px;right:10px;bottom:16px;z-index:10;background:#ffd23fee;color:#222;padding:10px 14px;border:3px solid #222;border-radius:10px;font-weight:bold;font-size:17px;display:none;text-align:center}
+#hint{position:fixed;top:14px;left:12px;z-index:10;color:#fff;background:#0008;padding:6px 12px;border-radius:20px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="start"><h1>🚗 மின்னு & சின்னு 🚗</h1><p>புத்தகப் பக்கத்தின் மேல் கேமராவைக் காட்டுங்கள் — கார்கள் உயிர் பெறும்!</p><button id="go">▶ தொடங்கு</button></div>
+<div id="ctrl"><button id="bMusic" title="Music">🎵</button><button id="bSfx" title="Sound">🔊</button></div>
+<div id="hint">📖 ஒரு பக்கத்தை ஸ்கேன் செய்யுங்கள்</div>
+<div id="cap"></div>
+
+<a-scene mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; uiLoading: yes; uiScanning: no; autoStart: false"
+  color-space="sRGB" renderer="colorManagement: true; antialias: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+  <a-light type="ambient" intensity="0.9"></a-light>
+  <a-light type="directional" position="1 4 6" intensity="1.4"></a-light>
+  <a-entity mindar-image-target="targetIndex: 0" page="i: 0"></a-entity>
+  <a-entity mindar-image-target="targetIndex: 1" page="i: 1"></a-entity>
+  <a-entity mindar-image-target="targetIndex: 2" page="i: 2"></a-entity>
+  <a-entity mindar-image-target="targetIndex: 3" page="i: 3"></a-entity>
+  <a-entity mindar-image-target="targetIndex: 4" page="i: 4"></a-entity>
+  <a-entity mindar-image-target="targetIndex: 5" page="i: 5"></a-entity>
+  <a-entity mindar-image-target="targetIndex: 6" page="i: 6"></a-entity>
+  <a-entity mindar-image-target="targetIndex: 7" page="i: 7"></a-entity>
+  <a-entity mindar-image-target="targetIndex: 8" page="i: 8"></a-entity>
+  <a-entity mindar-image-target="targetIndex: 9" page="i: 9"></a-entity>
+</a-scene>
+
+<script src="audio.js"></script>
+<script src="ar3d.js"></script>
+<script>
+go.onclick=async()=>{
+  initAudio(); await AC.resume(); setMusic(true);
+  start.remove();
+  const sc=document.querySelector('a-scene');
+  const run=()=>sc.systems['mindar-image-system'].start();
+  sc.hasLoaded?run():sc.addEventListener('loaded',run);
+};
+</script>
+</body>
+</html>
